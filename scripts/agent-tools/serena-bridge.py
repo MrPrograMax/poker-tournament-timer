@@ -85,6 +85,16 @@ async def connect(options, project, calls, state):
     server = root / "venv/bin/serena"
     if not os.access(server, os.X_OK):
         raise BridgeError(f"Serena executable missing at {server}. Run install.sh.")
+    # Serena 2.1.0 resolves TypeScript relative to each session's SERENA_HOME.
+    modules = root / "npm/node_modules"
+    if not os.access(modules / ".bin/typescript-language-server", os.X_OK) or not (
+        modules / "typescript/lib/tsserver.js"
+    ).is_file():
+        raise BridgeError("Pinned TypeScript tools missing. Run install.sh.")
+    ts_runtime = state / "language_servers/static/TypeScriptLanguageServer/ts-lsp"
+    ts_runtime.mkdir(parents=True)
+    (ts_runtime / "node_modules").symlink_to(modules, target_is_directory=True)
+
     project_data = state / "project-data"
     project_data.mkdir()
     shutil.copyfile(project / ".serena/project.yml", project_data / "project.yml")
