@@ -1,0 +1,9 @@
+{
+  "name": "until-morning-agent-tools",
+  "private": true,
+  "dependencies": {
+    "@fission-ai/openspec": "1.17.0",
+    "typescript": "5.9.3",
+    "typescript-language-server": "5.1.3"
+  }
+}

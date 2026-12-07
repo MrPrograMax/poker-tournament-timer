@@ -6,6 +6,9 @@ build
 node_modules
 .env
 .DS_Store
+.agents
+.serena
+openspec
 __pycache__
 until-morning
 until-morning.exe
