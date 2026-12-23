@@ -5,7 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var server: Process?
     private var output = Pipe()
     private var serverURL: URL?
-    private var log = ""
+    private var log = Data()
     private var quitting = false
     private var signals: [DispatchSourceSignal] = []
 
@@ -39,30 +39,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let process = Process()
         process.executableURL = executable
+        // The native app owns both the initial open and later Dock/menu clicks.
+        process.arguments = ["-open-browser=false"]
         process.standardOutput = output
         process.standardError = output
         process.standardInput = FileHandle.nullDevice
         output.fileHandleForReading.readabilityHandler = { [weak self] handle in
             let data = handle.availableData
-            guard !data.isEmpty, let text = String(data: data, encoding: .utf8) else { return }
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                self.log = String((self.log + text).suffix(8192))
-                if let match = self.log.range(of: #"Until Morning: (http://[^\s]+)"#, options: .regularExpression) {
-                    self.serverURL = URL(string: String(self.log[match]).replacingOccurrences(of: "Until Morning: ", with: ""))
-                }
-            }
+            guard !data.isEmpty else { return }
+            DispatchQueue.main.async { self?.receiveOutput(data) }
         }
         process.terminationHandler = { [weak self] process in
             DispatchQueue.main.async {
                 guard let self = self, !self.quitting else { return }
-                if process.terminationStatus != 0 { self.fail(self.log) }
+                if process.terminationStatus != 0 { self.fail(String(decoding: self.log, as: UTF8.self)) }
                 else { NSApp.terminate(nil) }
             }
         }
         server = process
         do { try process.run() }
         catch { fail(error.localizedDescription) }
+    }
+
+    private func receiveOutput(_ data: Data) {
+        log.append(data)
+        if log.count > 8192 { log.removeFirst(log.count - 8192) }
+        guard !quitting, serverURL == nil else { return }
+        // Go prints this line only after binding the socket. A pipe read can split the port.
+        let text = String(decoding: log, as: UTF8.self)
+        let address = #"(?<=Until Morning: )http://[^\s/]+:[0-9]+/(?=\n)"#
+        guard let match = text.range(of: address, options: .regularExpression),
+              let url = URL(string: String(text[match])) else { return }
+        serverURL = url
+        openBoard()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -82,7 +91,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func openBoard() {
-        if let url = serverURL { NSWorkspace.shared.open(url) }
+        guard !quitting, let url = serverURL else { return }
+        if CommandLine.arguments.contains("-open-browser=false") {
+            FileHandle.standardOutput.write(Data("\(url.absoluteString)\n".utf8))
+            return
+        }
+        if NSWorkspace.shared.open(url) { return }
+        let alert = NSAlert()
+        alert.messageText = "Не удалось открыть браузер"
+        alert.informativeText = "Табло работает. Откройте в браузере адрес \(url.absoluteString)"
+        alert.addButton(withTitle: "Скопировать адрес")
+        alert.addButton(withTitle: "Закрыть")
+        NSApp.activate(ignoringOtherApps: true)
+        if alert.runModal() == .alertFirstButtonReturn {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(url.absoluteString, forType: .string)
+        }
     }
 
     @objc private func openData() {

@@ -38,7 +38,7 @@ Go, Docker и Node.js не нужны. Интерфейс встроен в пр
 Сборки пока без цифровой подписи. При первом запуске macOS или Windows
 могут попросить разрешить открытие приложения от неизвестного разработчика.
 
-Исходники и обновления: https://github.com/MrPrograMax/fun-poker-club
+Исходники и обновления: https://github.com/MrPrograMax/poker-tournament-timer
 '''
 
 

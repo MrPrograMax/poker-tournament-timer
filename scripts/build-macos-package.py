@@ -57,7 +57,15 @@ def main():
         subprocess.run(['codesign', '--force', '--sign', '-', str(app)], check=True)
         subprocess.run(['codesign', '--verify', '--deep', '--strict', str(app)], check=True)
         package = output / f'until-morning-{args.version}-macos-universal.pkg'
-        subprocess.run(['pkgbuild', '--component', str(app), '--install-location', '/Applications',
+        # Do not let Installer replace a matching development copy outside /Applications.
+        components = temporary / 'components.plist'
+        components.write_bytes(plistlib.dumps([{
+            'RootRelativeBundlePath': app.name, 'BundleIsRelocatable': False,
+            'BundleIsVersionChecked': True, 'BundleHasStrictIdentifier': True,
+            'BundleOverwriteAction': 'upgrade',
+        }]))
+        subprocess.run(['pkgbuild', '--root', str(stage), '--component-plist', str(components),
+                        '--install-location', '/Applications',
                         '--identifier', info['CFBundleIdentifier'], '--version', info['CFBundleVersion'],
                         str(package)], check=True)
     spec = importlib.util.spec_from_file_location('release_builder', ROOT / 'scripts/build-release.py')

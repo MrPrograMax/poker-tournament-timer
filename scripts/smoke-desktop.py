@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
@@ -28,6 +29,9 @@ def main():
         if asset.suffix == '.pkg':
             expanded = workspace / 'expanded package'
             subprocess.run(['pkgutil', '--expand-full', str(asset), str(expanded)], check=True)
+            package = ET.parse(expanded / 'PackageInfo').getroot()
+            assert package.get('install-location') == '/Applications'
+            assert package.find('relocate/bundle') is None, 'Installer can overwrite a moved copy'
             candidates = list(expanded.rglob('Until Morning.app'))
             assert len(candidates) == 1, 'Installer must contain exactly one application'
             app = download / 'Until Morning.app'
@@ -101,10 +105,20 @@ with open(os.environ['BROWSER_RECORD'],'a') as f: f.write(sys.argv[1]+'\\n')
             with urlopen(url + path, timeout=3) as response:
                 return response.read()
 
+        def browser_requests():
+            if app:
+                # The native launcher prints each requested URL in headless mode.
+                # The Go child must never invoke the PATH-based fallback as well.
+                assert not opened.exists(), 'Both the server and the launcher opened a browser'
+                return [line for line in (workspace / 'server.log').read_text().splitlines()
+                        if line.startswith('http://')]
+            return opened.read_text().splitlines() if opened.exists() else []
+
         for iteration in range(2):
             opened.unlink(missing_ok=True)
             with (workspace / 'server.log').open('w') as logs:
-                process = subprocess.Popen([str(executable)], cwd=other, env=env, stdin=subprocess.DEVNULL,
+                command = [str(executable)] + (['-open-browser=false'] if app else [])
+                process = subprocess.Popen(command, cwd=other, env=env, stdin=subprocess.DEVNULL,
                                            stdout=logs, stderr=logs, start_new_session=sys.platform != 'win32')
                 try:
                     deadline = time.monotonic() + 20
@@ -113,7 +127,7 @@ with open(os.environ['BROWSER_RECORD'],'a') as f: f.write(sys.argv[1]+'\\n')
                             raise RuntimeError((workspace / 'server.log').read_text())
                         try:
                             assert json.loads(get('api/health'))['status'] == 'ok'
-                            if opened.exists() and opened.read_text().splitlines() == [url]: break
+                            if browser_requests() == [url]: break
                         except (URLError, TimeoutError):
                             pass
                         if time.monotonic() >= deadline: raise RuntimeError('App/browser did not become ready')
@@ -139,6 +153,7 @@ with open(os.environ['BROWSER_RECORD'],'a') as f: f.write(sys.argv[1]+'\\n')
                         else: os.killpg(process.pid, signal.SIGKILL)
                         process.wait()
                         raise RuntimeError('Desktop app did not stop its server')
+                assert browser_requests() == [url], 'Expected exactly one browser request per launch'
                 with socket.socket() as connection:
                     assert connection.connect_ex(('127.0.0.1', port)) != 0, 'Server survived quitting the desktop app'
             if iteration == 0:

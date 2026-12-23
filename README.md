@@ -41,13 +41,34 @@
 
 | Система | Скачать | Что сделать |
 | --- | --- | --- |
-| Windows · Intel / AMD | [Скачать .exe](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/v1.0.0/until-morning-v1.0.0-windows-amd64.exe) | Откройте скачанный файл |
-| macOS · Intel и Apple Silicon | [Скачать универсальный .pkg](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/v1.0.0/until-morning-v1.0.0-macos-universal.pkg) | Установите и откройте Until Morning из «Программы» |
-| Linux · Intel / AMD | [Скачать .run](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/v1.0.0/until-morning-v1.0.0-linux-amd64.run) | Разрешите исполнение файла и запустите его |
+| Windows · Intel / AMD | [Скачать .exe](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/v1.0.1/until-morning-v1.0.1-windows-amd64.exe) | Откройте скачанный файл |
+| macOS · Intel и Apple Silicon | [Скачать универсальный .pkg](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/v1.0.1/until-morning-v1.0.1-macos-universal.pkg) | Установите и откройте Until Morning из «Программы» |
+| Linux · Intel / AMD | [Скачать .run](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/v1.0.1/until-morning-v1.0.1-linux-amd64.run) | Разрешите исполнение файла и запустите его |
 
-Для устройств ARM: [Windows ARM64](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/v1.0.0/until-morning-v1.0.0-windows-arm64.exe) · [Linux ARM64](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/v1.0.0/until-morning-v1.0.0-linux-arm64.run). Для Mac выбирать архитектуру не нужно.
+Для устройств ARM: [Windows ARM64](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/v1.0.1/until-morning-v1.0.1-windows-arm64.exe) · [Linux ARM64](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/v1.0.1/until-morning-v1.0.1-linux-arm64.run). Для Mac выбирать архитектуру не нужно.
 
-Браузер откроется автоматически — можно настраивать игру. Если он не открылся, перейдите на [localhost:8080](http://localhost:8080). Сборки пока без подписи доверенного издателя: система может запросить разрешение на первый запуск. На macOS после попытки открыть установщик разрешение доступно в «Системные настройки → Конфиденциальность и безопасность».
+После запуска Until Morning браузер откроется автоматически. Если он не открылся, перейдите на [http://127.0.0.1:8080/](http://127.0.0.1:8080/). В Windows при первом запуске может потребоваться подтверждение из-за отсутствия подписи издателя.
+
+**Если macOS показывает «Not Opened» и не может проверить установщик**
+
+Установщик v1.0.1 выпущен без подписи Developer ID и нотариального заверения Apple. Продолжайте только если доверяете источнику и SHA-256 файла совпадает со значением в разделе **Assets** [на странице релиза](https://github.com/MrPrograMax/poker-tournament-timer/releases/tag/v1.0.1).
+
+<details>
+<summary>Как проверить SHA-256 установщика</summary>
+
+Если файл в «Загрузках», выполните команду в Терминале и сравните всю строку из 64 символов со значением рядом с .pkg в Assets. Если они различаются, не открывайте файл.
+
+```sh
+shasum -a 256 ~/Downloads/until-morning-v1.0.1-macos-universal.pkg
+```
+
+</details>
+
+1. Нажмите **«Готово» (Done)**, чтобы оставить файл в «Загрузках».
+2. Откройте **Системные настройки → Конфиденциальность и безопасность → Безопасность**.
+3. Рядом с именем `.pkg` нажмите **«Всё равно открыть» (Open Anyway)** и подтвердите действие. После установки откройте Until Morning из «Программ».
+
+Кнопка доступна около часа после попытки открытия. Если время вышло, снова откройте `.pkg` и вернитесь в настройки. [Инструкция Apple](https://support.apple.com/ru-ru/guide/mac-help/mh40616/mac).
 
 <details>
 <summary>Запуск Linux из терминала</summary>
@@ -55,15 +76,17 @@
 В папке со скачанным файлом выполните:
 
 ```sh
-chmod +x until-morning-v1.0.0-linux-amd64.run
-./until-morning-v1.0.0-linux-amd64.run
+chmod +x until-morning-v1.0.1-linux-amd64.run
+./until-morning-v1.0.1-linux-amd64.run
 ```
 
 Для ARM замените `amd64` на `arm64` в имени файла.
 
 </details>
 
-На Windows/Linux оставьте окно программы открытым на время игры; остановка — **Ctrl+C**. На macOS приложение работает без терминала; остановка — **Until Morning → Завершить (⌘Q)**. Закрытие вкладки браузера не останавливает сервер.
+На Mac повторно открыть табло можно щелчком по значку Until Morning в Dock или через меню **Until Morning → Открыть табло (⌘O)**.
+
+Закрытие вкладки браузера не останавливает сервер. На Mac завершайте приложение через **Until Morning → Завершить (⌘Q)**. На Windows/Linux оставьте окно программы открытым на время игры и нажмите **Ctrl+C** для остановки.
 
 Игры и архив сохраняются в постоянной папке пользователя и остаются при перемещении или обновлении программы. **При переходе со старого ZIP-варианта перенесите сохранения** по [инструкции](docs/development.md#сохранения): в ней указаны пути для каждой ОС и условия автоматического переноса.
 

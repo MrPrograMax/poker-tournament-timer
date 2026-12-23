@@ -100,7 +100,7 @@ HTTP-прогон запускает отдельный сервер на сво
 Для упаковки релизов дополнительно нужен Python 3. Файлы создаются в `build/releases/<version>/`: прямые `.exe` для Windows, `.run` для Linux и переносные ZIP для всех платформ. ZIP включает бинарник, запускаторы и инструкцию. Сохранения игр в сборки не добавляются.
 
 ```sh
-python3 scripts/build-release.py v1.0.0
+python3 scripts/build-release.py v1.0.1
 ```
 
 По умолчанию собираются Windows, macOS и Linux для amd64/arm64. Для одной платформы добавьте, например, `--target macos-arm64`.
@@ -108,19 +108,23 @@ python3 scripts/build-release.py v1.0.0
 Универсальный macOS `.pkg` собирается **на macOS с Xcode command-line tools**, после создания обоих macOS ZIP:
 
 ```sh
-python3 scripts/build-macos-package.py v1.0.0
+python3 scripts/build-macos-package.py v1.0.1
 ```
 
-Установщик размещает `Until Morning.app` в `/Applications`. Оболочка на Swift/AppKit запускает Go-сервер, открывает его табло повторным нажатием на иконку и завершает сервер при выходе. И оболочка, и Go-сервер универсальные (arm64 + x86_64), минимум macOS 11. Приложение имеет локальную ad-hoc подпись для целостности, **без** сертификата Developer ID и notarization; PKG не подписан доверенным издателем. Это не снимает предупреждение Gatekeeper.
+Установщик размещает `Until Morning.app` в `/Applications`. Параметр `BundleIsRelocatable=false` не позволяет установщику перезаписать копию из другой папки. И оболочка, и Go-сервер универсальные (arm64 + x86_64), минимум macOS 11. Приложение имеет локальную ad-hoc подпись для целостности, **без** сертификата Developer ID и notarization; PKG не подписан доверенным издателем. Это не снимает предупреждение Gatekeeper.
+
+Оболочка на Swift/AppKit запускает Go-сервер с `-open-browser=false`. После привязки порта сервер выводит строку `Until Morning: http://…/`. Оболочка дожидается конца строки и один раз передаёт адрес браузеру через `NSWorkspace`. Щелчок по значку в Dock и **⌘O** повторно открывают табло. При ошибке можно скопировать адрес из диалога. При выходе из приложения сервер останавливается.
+
+Если передать `-open-browser=false` самому исполняемому файлу оболочки, она выводит каждый запрошенный адрес в stdout без запуска браузера. Smoke-тест проверяет, что на один запуск приходится ровно один адрес и что дочерний процесс не вызывает `open`.
 
 Smoke-проверки запускаются на соответствующей ОС и архитектуре, используют временные данные и подменяют только открыватель браузера. PKG извлекается без установки в системные «Программы»:
 
 ```sh
-python3 scripts/smoke-release.py build/releases/v1.0.0/until-morning-v1.0.0-macos-arm64.zip
-python3 scripts/smoke-desktop.py build/releases/v1.0.0/until-morning-v1.0.0-macos-universal.pkg
+python3 scripts/smoke-release.py build/releases/v1.0.1/until-morning-v1.0.1-macos-arm64.zip
+python3 scripts/smoke-desktop.py build/releases/v1.0.1/until-morning-v1.0.1-macos-universal.pkg
 # На Windows / Linux:
-python scripts/smoke-desktop.py build/releases/v1.0.0/until-morning-v1.0.0-windows-amd64.exe
-python3 scripts/smoke-desktop.py build/releases/v1.0.0/until-morning-v1.0.0-linux-amd64.run
+python scripts/smoke-desktop.py build/releases/v1.0.1/until-morning-v1.0.1-windows-amd64.exe
+python3 scripts/smoke-desktop.py build/releases/v1.0.1/until-morning-v1.0.1-linux-amd64.run
 ```
 
 CI запускает проверки, кросс-сборку и Linux smoke на Ubuntu, сборку и smoke PKG на macOS, прямой EXE smoke на Windows. Публикация выполняется только при отправке тега `v*` после успеха всех трёх ОС. В Assets — 5 прямых загрузок и 6 переносных ZIP; SHA-256 отображается самим GitHub. Внутренний `SHA256SUMS.txt` сохраняется в артефакте сборки. Текст релиза берётся из `docs/release-notes.md`.

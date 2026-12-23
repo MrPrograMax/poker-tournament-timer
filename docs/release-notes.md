@@ -1,14 +1,18 @@
-Until Morning — первый пилотный релиз для домашних покерных турниров и кэша на одном устройстве.
+## Что изменилось на Mac
+
+- После запуска Until Morning открывает табло в браузере по умолчанию. Если macOS не сможет открыть браузер, в окне приложения появится кнопка «Скопировать адрес».
+- Чтобы снова открыть табло, нажмите на значок в Dock или выберите **Until Morning → Открыть табло (⌘O)**.
+- Установщик помещает приложение в «Программы», даже если в другой папке уже есть копия. Перед обновлением завершите старую версию через **⌘Q**, а после установки откройте Until Morning из «Программ».
 
 ## Скачать и запустить
 
 | Система | Скачать | Запуск |
 | --- | --- | --- |
-| Windows · Intel / AMD | [Приложение .exe](https://github.com/MrPrograMax/fun-poker-club/releases/download/{{tag}}/until-morning-{{tag}}-windows-amd64.exe) | Откройте скачанный файл |
-| macOS · Apple Silicon и Intel | [Установщик .pkg](https://github.com/MrPrograMax/fun-poker-club/releases/download/{{tag}}/until-morning-{{tag}}-macos-universal.pkg) | Установите и откройте Until Morning из «Программы» |
-| Linux · Intel / AMD | [Приложение .run](https://github.com/MrPrograMax/fun-poker-club/releases/download/{{tag}}/until-morning-{{tag}}-linux-amd64.run) | Разрешите исполнение файла и запустите его |
+| Windows · Intel / AMD | [Приложение .exe](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/{{tag}}/until-morning-{{tag}}-windows-amd64.exe) | Откройте скачанный файл |
+| macOS · Apple Silicon и Intel | [Установщик .pkg](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/{{tag}}/until-morning-{{tag}}-macos-universal.pkg) | Установите и откройте Until Morning из «Программ» |
+| Linux · Intel / AMD | [Приложение .run](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/{{tag}}/until-morning-{{tag}}-linux-amd64.run) | Разрешите исполнение файла и запустите его |
 
-Для устройств ARM: [Windows ARM64](https://github.com/MrPrograMax/fun-poker-club/releases/download/{{tag}}/until-morning-{{tag}}-windows-arm64.exe) · [Linux ARM64](https://github.com/MrPrograMax/fun-poker-club/releases/download/{{tag}}/until-morning-{{tag}}-linux-arm64.run).
+Для устройств ARM: [Windows ARM64](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/{{tag}}/until-morning-{{tag}}-windows-arm64.exe) · [Linux ARM64](https://github.com/MrPrograMax/poker-tournament-timer/releases/download/{{tag}}/until-morning-{{tag}}-linux-arm64.run).
 
 Браузер открывается автоматически. Go, Node.js и Docker не нужны. На Windows/Linux оставьте окно программы открытым во время игры; остановка — Ctrl+C или закрытие окна. На macOS — меню Until Morning → «Завершить» (⌘Q). Закрытие вкладки браузера само по себе сервер не останавливает.
 
@@ -19,7 +23,28 @@ chmod +x until-morning-{{tag}}-linux-amd64.run
 ./until-morning-{{tag}}-linux-amd64.run
 ```
 
-Сборки пока без подписи доверенного издателя. При первом запуске Windows/macOS могут запросить разрешение. На macOS оно доступно в «Системные настройки → Конфиденциальность и безопасность» после попытки открыть установщик.
+Сборка для Windows без подписи издателя, поэтому при первом запуске система может запросить подтверждение.
+
+**Если macOS показывает «Not Opened» и не может проверить установщик**
+
+Установщик выпущен без подписи Developer ID и нотариального заверения Apple. Продолжайте только если доверяете источнику и SHA-256 файла совпадает с указанным в **Assets** для этого пакета.
+
+<details>
+<summary>Как проверить SHA-256 установщика</summary>
+
+Если файл в «Загрузках», выполните команду в Терминале и сравните всю строку из 64 символов со значением рядом с .pkg в Assets. Если они различаются, не открывайте файл.
+
+```sh
+shasum -a 256 ~/Downloads/until-morning-{{tag}}-macos-universal.pkg
+```
+
+</details>
+
+1. Нажмите **«Готово» (Done)**.
+2. Откройте **Системные настройки → Конфиденциальность и безопасность → Безопасность**.
+3. Рядом с именем `.pkg` нажмите **«Всё равно открыть» (Open Anyway)** и подтвердите действие.
+
+Кнопка доступна около часа после попытки открытия. Если время вышло, снова откройте `.pkg` и вернитесь в настройки. [Инструкция Apple](https://support.apple.com/ru-ru/guide/mac-help/mh40616/mac).
 
 ## Сохранения и обновление
 
@@ -39,4 +64,4 @@ ZIP-архивы оставлены как переносной вариант: 
 
 Экспорт JSON содержит имя/ФИО и ник отдельными первыми полями (`schemaVersion: 2`), затем место, взносы, статистику и выплаты. Отсутствующее имя или ник — `null`, без подстановки «Игрок N».
 
-Управление с другого устройства пока не реализовано. Методика стресс-проверок — в [отчёте](https://github.com/MrPrograMax/fun-poker-club/blob/{{tag}}/docs/stress-test-2026-11-09.md).
+Управление с другого устройства пока не реализовано. Методика стресс-проверок — в [отчёте](https://github.com/MrPrograMax/poker-tournament-timer/blob/{{tag}}/docs/stress-test-2026-11-09.md).

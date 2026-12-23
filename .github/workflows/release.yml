@@ -132,9 +132,9 @@ jobs:
           test "${#assets[@]}" -eq 11
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "${assets[@]}" --clobber
-            gh release edit "$RELEASE_TAG" --title "Until Morning $RELEASE_TAG — первый пилотный релиз" --notes-file release-notes.md --latest
+            gh release edit "$RELEASE_TAG" --title "Until Morning $RELEASE_TAG" --notes-file release-notes.md --latest
           else
-            gh release create "$RELEASE_TAG" "${assets[@]}" --verify-tag --title "Until Morning $RELEASE_TAG — первый пилотный релиз" --notes-file release-notes.md
+            gh release create "$RELEASE_TAG" "${assets[@]}" --verify-tag --title "Until Morning $RELEASE_TAG" --notes-file release-notes.md
           fi
           # GitHub displays a SHA-256 digest for each uploaded asset.
           gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' > asset-names.txt
